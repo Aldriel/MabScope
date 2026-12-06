@@ -349,8 +349,8 @@ export const fr = {
       'Caractérisation des anticorps thérapeutiques : détection des CDR, zones à risque, carte ' +
       'peptidique théorique, quantification des modifications mesurées par LC-MS, comparaison ' +
       'de lots et rapport PDF de contrôle qualité.',
-    author: (name: string) => `Développé par ${name}, consultant en bio-informatique`,
-    website: 'https://www.maximeethier.com',
+    author: (name: string) => `Développé par ${name}`,
+    website: 'https://metabolix.ca',
     sources:
       'Définitions des CDR : Kabat, Chothia et AbM, localisées avec les règles d’Andrew Martin. ' +
       'Masses des modifications : Unimod.',

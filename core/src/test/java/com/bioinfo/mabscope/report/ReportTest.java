@@ -144,8 +144,8 @@ class ReportTest {
                             "To review",
                             "Notes",
                             "Second paragraph.",
-                            "contact@maximeethier.com",
-                            "https://www.maximeethier.com/en",
+                            "support@metabolix.ca",
+                            "https://metabolix.ca",
                             "For research use only")) {
                 assertTrue(text.contains(expected), "missing: " + expected);
             }
@@ -181,7 +181,7 @@ class ReportTest {
                             "10,0 %",
                             "À examiner",
                             "Page 1 sur",
-                            "https://www.maximeethier.com")) {
+                            "https://metabolix.ca")) {
                 assertTrue(text.contains(expected), "manquant : " + expected);
             }
         }

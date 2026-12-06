@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix - Consultant en Bioinformatique/Biocomputing Consultant
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -257,7 +257,7 @@ class MainWindowTest {
         assertEquals(en.get("report.needsAnalysis"), text(REPORT, "readinessLabel"));
         assertEquals(en.get("quant.empty"), text(QUANTIFICATION, "summaryLabel"));
         assertEquals(
-                "contact@maximeethier.com",
+                "support@metabolix.ca",
                 FxThread.call(() -> ((Hyperlink) scene.lookup("#emailLink")).getText()));
     }
 
@@ -859,11 +859,10 @@ class MainWindowTest {
                         scene.getRoot()
                                 .lookupAll(".hyperlink")
                                 .forEach(l -> ((Hyperlink) l).fire());
-                        ((ButtonBase) scene.lookup("#kofiButton")).fire();
                     });
             assertEquals(3 + 4, openedUrls.size(), openedUrls.toString());
             assertTrue(openedUrls.contains("https://www.imgt.org"));
-            assertTrue(openedUrls.contains("mailto:contact@maximeethier.com"));
+            assertTrue(openedUrls.contains("mailto:support@metabolix.ca"));
         }
 
         private void shortcut(KeyCode key) {

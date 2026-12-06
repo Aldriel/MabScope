@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix - Consultant en Bioinformatique/Biocomputing Consultant
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,7 +59,7 @@ public final class PdfReportWriter {
     public static final String APP_NAME = "MabScope";
 
     /** Contact e-mail of the author, in the footer. */
-    public static final String CONTACT_EMAIL = "contact@maximeethier.com";
+    public static final String CONTACT_EMAIL = "support@metabolix.ca";
 
     private static final int MAX_UNMATCHED_LISTED = 10;
     private static final float LABEL_WIDTH = 120;
