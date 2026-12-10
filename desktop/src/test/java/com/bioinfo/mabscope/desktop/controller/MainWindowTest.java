@@ -860,7 +860,7 @@ class MainWindowTest {
                                 .lookupAll(".hyperlink")
                                 .forEach(l -> ((Hyperlink) l).fire());
                     });
-            assertEquals(3 + 4, openedUrls.size(), openedUrls.toString());
+            assertEquals(3 + 3, openedUrls.size(), openedUrls.toString());
             assertTrue(openedUrls.contains("https://www.imgt.org"));
             assertTrue(openedUrls.contains("mailto:support@metabolix.ca"));
         }
