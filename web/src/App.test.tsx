@@ -1,5 +1,5 @@
 /*
- * Copyright 2026 Maxime Ethier - Consultant en Bioinformatique/Biocomputing Consultant
+ * Copyright 2026 Metabolix - Consultant en Bioinformatique/Biocomputing Consultant
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -564,7 +564,7 @@ describe('menus and shortcuts', () => {
     await chooseMenu('Help', 'About MabScope');
 
     const dialog = screen.getByRole('dialog', { name: 'About MabScope' });
-    expect(within(dialog).getByText(/Developed by Maxime Ethier/)).toBeTruthy();
+    expect(within(dialog).getByText(/Developed by Metabolix/)).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

@@ -320,8 +320,8 @@ export const en: Messages = {
       'Therapeutic antibody characterization: CDR detection, liability hotspots, theoretical ' +
       'peptide map, quantification of the modifications measured by LC-MS, lot comparison and ' +
       'PDF quality control report.',
-    author: (name) => `Developed by ${name}, bioinformatics consultant`,
-    website: 'https://www.maximeethier.com/en',
+    author: (name: string) => `Developed by ${name}`,
+    website: 'https://metabolix.ca',
     sources:
       'CDR definitions: Kabat, Chothia and AbM, located with the rules of Andrew Martin. ' +
       'Modification masses: Unimod.',
