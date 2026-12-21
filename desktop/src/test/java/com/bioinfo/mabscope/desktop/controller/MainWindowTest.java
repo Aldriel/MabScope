@@ -448,6 +448,48 @@ class MainWindowTest {
                                             .getText()));
             menu("Trastuzumab");
             assertTrue(text(ANTIBODY, "summaryLabel").startsWith("Trastuzumab"));
+
+            FxThread.run(
+                    () ->
+                            tabs()
+                                    .getTabs()
+                                    .get(ANTIBODY)
+                                    .getContent()
+                                    .lookupAll(".menu-button")
+                                    .stream()
+                                    .map(MenuButton.class::cast)
+                                    .flatMap(b -> b.getItems().stream())
+                                    .filter(i -> i.getText().equals("Trastuzumab"))
+                                    .findFirst()
+                                    .orElseThrow()
+                                    .fire());
+            assertEquals(
+                    "Trastuzumab",
+                    FxThread.call(
+                            () ->
+                                    MainWindowTest.this
+                                            .<TextInputControl>find(ANTIBODY, "nameField")
+                                            .getText()));
+        }
+
+        @Test
+        @SuppressWarnings("unchecked")
+        void filtersBeforeTheFirstAnalysisAndComboLabels() {
+            FxThread.run(
+                    () -> {
+                        MainWindowTest.this
+                                .<ComboBox<AntibodyTabController.RiskFilter>>find(
+                                        ANTIBODY, "riskFilterBox")
+                                .setValue(AntibodyTabController.RiskFilter.HIGH);
+                        ComboBox<NumberingScheme> scheme = find(ANTIBODY, "schemeBox");
+                        assertEquals("", scheme.getConverter().toString(null));
+                        assertFalse(scheme.getConverter().toString(scheme.getValue()).isBlank());
+                        assertThrows(
+                                UnsupportedOperationException.class,
+                                () -> scheme.getConverter().fromString("Kabat"));
+                        scheme.show();
+                    });
+            assertEquals("", text(ANTIBODY, "summaryLabel"));
         }
     }
 
@@ -482,6 +524,43 @@ class MainWindowTest {
             assertTrue(cells.stream().anyMatch(t -> t.matches("[A-Z]\\d+")), cells.toString());
             assertTrue(
                     cells.stream().anyMatch(t -> t.matches("[+-]\\d+\\.\\d{4}")), cells.toString());
+            MappedPeptide heavier =
+                    peptides.getItems().stream()
+                            .filter(
+                                    p ->
+                                            p.modifiedForms().stream()
+                                                    .anyMatch(
+                                                            f ->
+                                                                    f.monoisotopicMass()
+                                                                            > p.monoisotopicMass()))
+                            .findFirst()
+                            .orElseThrow();
+            FxThread.run(() -> peptides.getSelectionModel().select(heavier));
+            layout();
+            List<String> increased =
+                    FxThread.call(
+                            () ->
+                                    forms.lookupAll(".table-cell").stream()
+                                            .map(c -> ((Labeled) c).getText())
+                                            .filter(t -> t != null && t.startsWith("+"))
+                                            .toList());
+            assertFalse(increased.isEmpty(), "a modification raises the mass");
+            MappedPeptide last =
+                    peptides.getItems().stream()
+                            .filter(p -> p.sequence().equals("SLSLSPGK"))
+                            .findFirst()
+                            .orElseThrow();
+            FxThread.run(() -> peptides.getSelectionModel().select(last));
+            layout();
+            List<String> deltas =
+                    FxThread.call(
+                            () ->
+                                    forms.lookupAll(".table-cell").stream()
+                                            .map(c -> ((Labeled) c).getText())
+                                            .filter(t -> t != null && t.startsWith("-"))
+                                            .toList());
+            assertFalse(deltas.isEmpty(), "lysine loss lowers the mass");
+            FxThread.run(() -> peptides.getSelectionModel().select(withLiability));
 
             FxThread.run(
                     () -> {
@@ -527,11 +606,12 @@ class MainWindowTest {
             assertTrue(peptides.getItems().stream().noneMatch(p -> p.liabilities().isEmpty()));
 
             FxThread.run(
-                    () ->
-                            MainWindowTest.this
-                                    .<Spinner<Integer>>find(PEPTIDE_MAP, "minLengthSpinner")
-                                    .getValueFactory()
-                                    .setValue(90));
+                    () -> {
+                        Spinner<Integer> spinner = find(PEPTIDE_MAP, "minLengthSpinner");
+                        spinner.getEditor().setText("nope");
+                        assertEquals(1, Controls.spinnerValue(spinner));
+                        spinner.getValueFactory().setValue(90);
+                    });
             click(PEPTIDE_MAP, "Digest");
             assertTrue(status().startsWith("Error: invalid input"), status());
         }
@@ -550,6 +630,41 @@ class MainWindowTest {
 
     @Nested
     class QuantificationTab {
+
+        @Test
+        void demonstrationButtonLoadsTheLots() {
+            click(QUANTIFICATION, "Demonstration");
+            assertTrue(status().startsWith("Demonstration loaded"), status());
+            assertTrue(text(QUANTIFICATION, "summaryLabel").contains("Demonstration"));
+        }
+
+        @Test
+        void comparisonShowsADashWhenASampleMissesTheSite() throws IOException {
+            menu("Trastuzumab");
+            Path file =
+                    Files.writeString(
+                            dir.resolve("partial.csv"),
+                            """
+                            sequence,sample,intensity
+                            IYPTNGYTR,Lot A,100
+                            IYPTNGYTR,Lot B,80
+                            WGGDGFYAMDYWGQGTLVTVSSASTK,Lot A,40
+                            """,
+                            StandardCharsets.UTF_8);
+            files.results = file;
+            click(QUANTIFICATION, "Import results…");
+            layout();
+            List<String> cells =
+                    FxThread.call(
+                            () ->
+                                    MainWindowTest.this
+                                            .<TableView<?>>find(QUANTIFICATION, "comparisonTable")
+                                            .lookupAll(".table-cell")
+                                            .stream()
+                                            .map(c -> ((Labeled) c).getText())
+                                            .toList());
+            assertTrue(cells.contains("–"), cells.toString());
+        }
 
         @Test
         void importsTheFileChosenThenClearsIt() throws IOException {
@@ -724,6 +839,35 @@ class MainWindowTest {
         }
 
         @Test
+        void quantificationCanBeLeftOutOfTheReport() throws IOException {
+            loadDemo();
+            Path file = dir.resolve("without-quant.pdf");
+            files.report = file;
+            FxThread.run(
+                    () ->
+                            MainWindowTest.this
+                                    .<CheckBox>find(REPORT, "quantificationBox")
+                                    .setSelected(false));
+            click(REPORT, "Save the PDF report…");
+            assertTrue(Files.size(file) > 1000);
+        }
+
+        @Test
+        void reportWithoutQuantificationLeavesThatSectionOut() throws IOException {
+            menu("Trastuzumab");
+            Path file = dir.resolve("analysis.pdf");
+            files.report = file;
+            click(REPORT, "Save the PDF report…");
+            assertTrue(Files.size(file) > 1000);
+            assertTrue(
+                    FxThread.call(
+                            () ->
+                                    MainWindowTest.this
+                                            .<CheckBox>find(REPORT, "quantificationBox")
+                                            .isDisabled()));
+        }
+
+        @Test
         void englishOnA4AndCancelledChooser() throws IOException {
             loadDemo();
             files.report = null;
@@ -850,6 +994,12 @@ class MainWindowTest {
         }
 
         @Test
+        void shortcutsAndAboutDialogsClose() throws InterruptedException {
+            closeDialogWhile(() -> menu(en.get("menu.help.shortcuts")), "Keyboard shortcuts");
+            closeDialogWhile(() -> menu(en.get("menu.help.about")), "About MabScope");
+        }
+
+        @Test
         void linksOpenTheWebsites() {
             menu(en.get("menu.help.imgt"));
             menu(en.get("menu.help.abysis"));
@@ -863,6 +1013,43 @@ class MainWindowTest {
             assertEquals(3 + 3, openedUrls.size(), openedUrls.toString());
             assertTrue(openedUrls.contains("https://www.imgt.org"));
             assertTrue(openedUrls.contains("mailto:support@metabolix.ca"));
+        }
+
+        private void closeDialogWhile(Runnable open, String title) throws InterruptedException {
+            Thread closer =
+                    new Thread(
+                            () -> {
+                                long deadline = System.currentTimeMillis() + 8_000;
+                                while (System.currentTimeMillis() < deadline) {
+                                    boolean closed =
+                                            FxThread.call(
+                                                    () -> {
+                                                        for (Window window : Window.getWindows()) {
+                                                            if (window instanceof Stage dialog
+                                                                    && dialog.isShowing()
+                                                                    && title.equals(
+                                                                            dialog.getTitle())) {
+                                                                dialog.close();
+                                                                return true;
+                                                            }
+                                                        }
+                                                        return false;
+                                                    });
+                                    if (closed) {
+                                        return;
+                                    }
+                                    try {
+                                        Thread.sleep(40);
+                                    } catch (InterruptedException e) {
+                                        Thread.currentThread().interrupt();
+                                        return;
+                                    }
+                                }
+                            });
+            closer.start();
+            open.run();
+            closer.join(10_000);
+            assertFalse(closer.isAlive(), title);
         }
 
         private void shortcut(KeyCode key) {

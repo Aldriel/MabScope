@@ -140,10 +140,10 @@ npm run test:e2e:local           # tests fonctionnels Playwright (API et "npm ru
 
 | Module | Tests | Contenu |
 |---|---|---|
-| `core` | 156 | Régions et CDR (trastuzumab, adalimumab), zones à risque, digestion, formes modifiées, adaptateurs LC-MS, quantification, comparaison des lots, rapport PDF |
-| `desktop` | 91 | Modèle, contrôleurs sur JavaFX sans écran (Monocle), messages FR/EN, guide d'aide, préférences |
-| `server` | 31 | Tests d'intégration de l'API REST et des codes d'erreur |
-| `web` (Vitest) | 114 | Modèle (dernier appel gagnant), accès à l'API, contrôleurs et vues, menus, tableaux, guide, messages FR/EN |
+| `core` | 159 | Régions et CDR (trastuzumab, adalimumab), zones à risque, digestion, formes modifiées, adaptateurs LC-MS, quantification, comparaison des lots, rapport PDF |
+| `desktop` | 101 | Modèle, contrôleurs sur JavaFX sans écran (Monocle), messages FR/EN, guide d'aide, préférences |
+| `server` | 32 | Tests d'intégration de l'API REST et des codes d'erreur |
+| `web` (Vitest) | 122 | Modèle (dernier appel gagnant), accès à l'API, contrôleurs et vues, menus, tableaux, guide, messages FR/EN |
 | `web` (Playwright) | 10 × 2 | Parcours d'un visiteur en français et en anglais : exemples avec chaque définition des CDR, filtres, erreur, carte peptidique, démonstration, imports CSV et MaxQuant, rapport PDF, guide, menus |
 
 JaCoCo fait échouer le build si la couverture d'un module Java passe sous **95 % des lignes** et

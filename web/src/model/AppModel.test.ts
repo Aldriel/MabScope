@@ -233,6 +233,15 @@ describe('AppModel', () => {
       expect(model.reference.get()).toBe('');
       expect(status()).toBe('Demonstration loaded: trastuzumab and 0 samples compared with Lot A.');
     });
+
+    it('counts no sample when the demonstration returns no results', async () => {
+      api.demoResults.mockResolvedValueOnce(null as unknown as MsImport);
+
+      await model.loadDemo();
+
+      expect(model.imported.get()).toBeNull();
+      expect(status()).toBe('Demonstration loaded: trastuzumab and 0 samples compared with Lot A.');
+    });
   });
 
   describe('peptide map', () => {

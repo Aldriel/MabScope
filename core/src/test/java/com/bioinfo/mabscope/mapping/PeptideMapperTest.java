@@ -134,6 +134,21 @@ class PeptideMapperTest {
             ModifiedForm pyroGlu =
                     form(peptide(map, "Heavy chain", "EVQLVESGGGLVQPGGSLR"), "Glu->pyro-Glu");
             assertEquals("E[Glu->pyro-Glu]VQLVESGGGLVQPGGSLR", pyroGlu.proForma());
+            AntibodyAnalysis glutamine =
+                    service.analyze(
+                            Antibody.of(
+                                    "Gln",
+                                    "Q" + TRASTUZUMAB_HEAVY.substring(1),
+                                    TRASTUZUMAB_LIGHT),
+                            NumberingScheme.KABAT);
+            DigestionSettings digest = new DigestionSettings(Protease.TRYPSIN, 0, 1, 100, true);
+            MappedPeptide nTerm =
+                    peptide(
+                            service.peptideMap(glutamine, digest),
+                            "Heavy chain",
+                            "QVQLVESGGGLVQPGGSLR");
+            assertEquals(
+                    "Q[Gln->pyro-Glu]VQLVESGGGLVQPGGSLR", form(nTerm, "Gln->pyro-Glu").proForma());
             MappedPeptide last = peptide(map, "Heavy chain", "SLSLSPGK");
             ModifiedForm clipped = form(last, PeptideMapper.LYSINE_LOSS);
             assertEquals("SLSLSPG", clipped.proForma());

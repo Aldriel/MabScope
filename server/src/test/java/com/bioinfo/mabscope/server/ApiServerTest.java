@@ -453,6 +453,9 @@ class ApiServerTest {
                     postForBytes("/api/report", request.toString());
             assertEquals(200, withoutComparison.statusCode());
 
+            request.remove("reference");
+            assertEquals(200, postForBytes("/api/report", request.toString()).statusCode());
+
             request.put("reference", "Lot A");
             request.remove("threshold");
             assertEquals(200, postForBytes("/api/report", request.toString()).statusCode());

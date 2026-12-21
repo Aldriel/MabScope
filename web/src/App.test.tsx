@@ -123,6 +123,10 @@ describe('Antibody tab', () => {
   it('fills in and analyzes an example', async () => {
     renderApp();
 
+    await user.click(screen.getByRole('button', { name: 'Trastuzumab' }));
+    await screen.findByText(/Trastuzumab \(Kabat CDRs\)/);
+    expect(field('antibody-name').value).toBe('Trastuzumab');
+
     await user.click(screen.getByRole('button', { name: 'Adalimumab' }));
 
     await screen.findByText(/Adalimumab \(Kabat CDRs\)/);
@@ -254,6 +258,27 @@ describe('Peptide map tab', () => {
 });
 
 describe('LC-MS quantification tab', () => {
+  it('shows the empty comparison before any import', async () => {
+    renderApp();
+    await user.click(screen.getByRole('tab', { name: 'LC-MS quantification' }));
+
+    expect(screen.getByText(/^No LC-MS results/)).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Lot comparison' })).toBeTruthy();
+    expect(field<HTMLSelectElement>('reference').options).toHaveLength(0);
+    await user.click(screen.getByRole('tab', { name: 'Modification levels' }));
+    expect(screen.getByRole('table', { name: 'Modification levels' })).toBeTruthy();
+    await user.click(screen.getByRole('tab', { name: 'Sequence coverage' }));
+    expect(screen.getByRole('table', { name: 'Sequence coverage' })).toBeTruthy();
+  });
+
+  it('loads the demonstration from the quantification tab', async () => {
+    renderApp();
+    await user.click(screen.getByRole('tab', { name: 'LC-MS quantification' }));
+    await user.click(screen.getByRole('button', { name: 'Demonstration' }));
+
+    expect(await screen.findByText(/^Demonstration data/)).toBeTruthy();
+  });
+
   it('compares the lots of the demonstration', async () => {
     renderApp();
 

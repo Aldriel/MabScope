@@ -234,6 +234,15 @@ class CdrDetectorTest {
         }
 
         @Test
+        void cysteineSearchStopsAtTheEndOfTheChain() {
+            RegionNotFoundException e =
+                    assertThrows(
+                            RegionNotFoundException.class,
+                            () -> light(TRASTUZUMAB_VL.substring(0, 22), NumberingScheme.KABAT));
+            assertTrue(e.getMessage().contains("no cysteine"), e.getMessage());
+        }
+
+        @Test
         void chainEndsBeforeCdrL2() {
             RegionNotFoundException e =
                     assertThrows(

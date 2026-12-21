@@ -250,6 +250,14 @@ Tolérance et précision.
                         .blocks();
         assertEquals(4, blocks.size(), blocks.toString());
         assertEquals("item continued", blocks.get(0).plainText());
+        assertEquals(
+                "first second",
+                HelpDocument.parse("# N\n> first\n>\n> second")
+                        .sections()
+                        .getFirst()
+                        .blocks()
+                        .getFirst()
+                        .plainText());
         assertEquals("two\nnested", blocks.get(1).plainText());
         assertTrue(((Block.ListBlock) blocks.get(2)).numbered());
         assertInstanceOf(Block.Note.class, blocks.get(3));
