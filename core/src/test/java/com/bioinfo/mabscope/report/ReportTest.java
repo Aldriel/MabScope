@@ -231,6 +231,22 @@ class ReportTest {
         }
 
         @Test
+        void quantificationWithoutUnmatchedSequences() throws IOException {
+            PeptideSequenceParser parser = new PeptideSequenceParser();
+            Quantification matched =
+                    SERVICE.quantify(
+                            ANALYSIS,
+                            List.of(new ObservedPeptide(parser.parse("IYPTNGYTR"), "Lot A", 100)));
+            assertTrue(matched.unmatchedSequences().isEmpty());
+            String text =
+                    text(
+                            writer.toBytes(
+                                    QcReport.builder(ANALYSIS).quantification(matched).build()));
+            assertTrue(text.contains("Sequence coverage"));
+            assertFalse(text.contains("observed sequence(s)"));
+        }
+
+        @Test
         void comparableLotsAndOtherProtease() throws IOException {
             Quantification q = SERVICE.quantify(ANALYSIS, lots());
             List<SiteComparison> rows = SERVICE.compareLots(q, "Lot A", 50);
@@ -395,6 +411,7 @@ class ReportTest {
         void fitAndEncoding() throws IOException {
             assertEquals("short", PdfCanvas.fit("short", font, 9, 100));
             assertTrue(PdfCanvas.fit("x".repeat(100), font, 9, 50).endsWith("…"));
+            assertEquals("…", PdfCanvas.fit("abcdef", font, 9, 1));
             assertEquals("? and a b", PdfCanvas.encodable("α and a\nb", font));
         }
 

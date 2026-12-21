@@ -284,6 +284,18 @@ class DesktopModelTest {
         }
 
         @Test
+        void fileWithoutSampleLeavesTheReferenceEmpty(@TempDir Path dir) throws IOException {
+            Path file =
+                    Files.writeString(
+                            dir.resolve("empty.csv"),
+                            "sequence,sample,intensity\n",
+                            StandardCharsets.UTF_8);
+            model.importResults(file, MsFormat.GENERIC);
+            assertTrue(model.msImportProperty().get().samples().isEmpty());
+            assertEquals("", model.referenceProperty().get());
+        }
+
+        @Test
         void clearResultsKeepsTheAnalysis(@TempDir Path dir) throws IOException {
             model.loadExample(ExampleAntibodies.trastuzumab());
             model.importResults(demoFile(dir), null);

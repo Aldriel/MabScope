@@ -91,6 +91,7 @@ class SettingsTest {
     @Test
     void uiSettingsPersistLanguageAndTextSize() {
         UiSettings settings = new UiSettings(prefs);
+        assertEquals(prefs, settings.preferences());
         settings.setLocale(Locale.FRENCH);
         assertEquals(Locale.FRENCH, settings.i18n().locale());
         assertEquals(Locale.FRENCH, prefs.locale());

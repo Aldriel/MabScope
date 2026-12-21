@@ -25,7 +25,8 @@ const GUIDE = `Text before the first section is ignored.
 <!-- section: intro -->
 # Démarrage
 
-Une **tolérance** de 2 points, voir \`PEPTIDE\` ou [IMGT](https://www.imgt.org).
+Une **tolérance** de 2 points,
+voir \`PEPTIDE\` ou [IMGT](https://www.imgt.org).
 
 > Note sur
 > deux lignes.
@@ -43,9 +44,10 @@ Une **tolérance** de 2 points, voir \`PEPTIDE\` ou [IMGT](https://www.imgt.org)
 
 ![Capture](images/fr/absent.png)
 
-| Élément | Description |
+| Élément | Description
 |---|---|
 | Seuil | Écart maximal |
+| Seul |
 
 # Second chapter
 
@@ -73,6 +75,29 @@ describe('helpDocument', () => {
       'table',
     ]);
     expect(sections[1].blocks).toEqual([{ kind: 'code', text: '{ "id": 1 }' }]);
+    const paragraph = sections[0].blocks[0];
+    expect(paragraph.kind).toBe('paragraph');
+    if (paragraph.kind === 'paragraph') {
+      expect(paragraph.spans.map((s) => s.text).join('')).toContain('voir PEPTIDE');
+    }
+    const table = sections[0].blocks.find((b) => b.kind === 'table');
+    expect(table?.kind).toBe('table');
+    if (table?.kind === 'table') {
+      expect(table.rows).toHaveLength(2);
+      expect(table.rows[1]).toHaveLength(1);
+    }
+  });
+
+  it('ends a list when the guide ends', () => {
+    const sections = parseGuide('# Titre\n- seul');
+    expect(sections[0].blocks).toEqual([
+      { kind: 'list', numbered: false, items: [[{ text: 'seul', style: 'PLAIN' }]] },
+    ]);
+  });
+
+  it('keeps Windows line endings and a table row without a closing pipe', () => {
+    const sections = parseGuide('# Titre\r\n\r\n| A | B\r\n|---|---|\r\n| 1 | 2\r\n');
+    expect(sections[0].blocks[0]).toMatchObject({ kind: 'table' });
   });
 
   it('reads the inline styles', () => {

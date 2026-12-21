@@ -146,13 +146,16 @@ PEPTIDE\t_PEPT(Foo)IDE_\tlotA_01\tLot A\t100\t\t
                 s7\tlot_C\tIYPTNGYTR\t2\t5\tN(0.98)
                 s8\tlot_C\tIYPTNGYTR\t2\t5\t20N(0.98)
                 s9\tlot_C\tIYPTNGYTR\t2\t5\t0I(0.98)
+                s10\tlot_C\tPEPTIDE\t2\t80\t
                 """;
 
         @Test
         void psmFile() throws IOException {
             MsImport result = read(PSM);
             assertEquals(MsFormat.FRAGPIPE, result.format());
-            assertEquals(4, result.peptides().size());
+            assertEquals(5, result.peptides().size());
+            assertEquals("PEPTIDE", result.peptides().get(4).peptide().toProForma());
+            assertEquals(80, result.peptides().get(4).intensity());
             assertEquals("IYPTN[Deamidated]GYTR", result.peptides().get(0).peptide().toProForma());
             assertEquals("lot_A", result.peptides().get(0).sample());
             assertEquals("G0F", glycan(result.peptides().get(1)));
@@ -237,6 +240,7 @@ HC,PEPT[Bogus]IDE,2,Lot A,10,1
                             PEPTIDE;Lot A;-5
                             PEPTIDE;Lot A;Infinity
                             PEPTIDE;;10
+                            PEPTIDE;Lot A;1,234.5
                             """);
             assertEquals(MsFormat.GENERIC, result.format());
             assertEquals(2, result.peptides().size());
@@ -252,12 +256,13 @@ HC,PEPT[Bogus]IDE,2,Lot A,10,1
                             .getFirst()
                             .monoisotopicDelta());
             List<String> errors = errors(result);
-            assertEquals(5, errors.size());
+            assertEquals(6, errors.size());
             assertTrue(errors.get(0).contains("Unknown modification"), errors.get(0));
             assertTrue(errors.get(1).contains("Invalid intensity 'abc'"), errors.get(1));
             assertTrue(errors.get(2).contains("Invalid intensity '-5'"), errors.get(2));
             assertTrue(errors.get(3).contains("Invalid intensity 'Infinity'"), errors.get(3));
             assertTrue(errors.get(4).contains("sample name is missing"), errors.get(4));
+            assertTrue(errors.get(5).contains("Invalid intensity '1,234.5'"), errors.get(5));
         }
     }
 
@@ -341,6 +346,8 @@ HC,PEPT[Bogus]IDE,2,Lot A,10,1
             assertEquals("MAN5", catalog.byName("Man5").orElseThrow().name());
             assertTrue(catalog.byName("Unknown (M)").isEmpty());
             assertTrue(catalog.byName("(M)").isEmpty());
+            assertTrue(catalog.byName("ox)").isEmpty());
+            assertTrue(catalog.byName("Oxidation (M").isEmpty());
         }
 
         @Test
@@ -351,6 +358,11 @@ HC,PEPT[Bogus]IDE,2,Lot A,10,1
             Modification unknown = catalog.byMass(10.5, 0.01);
             assertTrue(unknown.isMassOnly());
             assertEquals(10.5, unknown.monoisotopicDelta());
+            assertSame(
+                    Modification.DIOXIDATION,
+                    catalog.byMass(30, 20),
+                    "the closest modification wins, not the first within the tolerance");
+            assertSame(Modification.OXIDATION, catalog.byMass(16, 20));
             assertThrows(IllegalArgumentException.class, () -> catalog.byMass(Double.NaN, 0.1));
             assertThrows(IllegalArgumentException.class, () -> catalog.byMass(1, -0.1));
             assertThrows(IllegalArgumentException.class, () -> catalog.byMass(1, Double.NaN));

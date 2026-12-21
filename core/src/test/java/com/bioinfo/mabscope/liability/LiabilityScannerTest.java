@@ -104,6 +104,41 @@ class LiabilityScannerTest {
         private final List<Liability> heavy = scan(ChainType.HEAVY, TRASTUZUMAB_HEAVY);
 
         @Test
+        void prolineAfterAsparagineIsNotASequon() {
+            Chain chain = new Chain("H", ChainType.HEAVY, "NPSAA");
+            ChainAnnotation annotation =
+                    new ChainAnnotation(
+                            chain,
+                            NumberingScheme.KABAT,
+                            List.of(new RegionSpan(Region.FR1, 1, 5)));
+            assertTrue(new GlycosylationRule().find(annotation).isEmpty());
+
+            Chain sequon = new Chain("H", ChainType.HEAVY, "NSTAA");
+            ChainAnnotation glycosylated =
+                    new ChainAnnotation(
+                            sequon,
+                            NumberingScheme.KABAT,
+                            List.of(new RegionSpan(Region.FR1, 1, 5)));
+            assertEquals(1, new GlycosylationRule().find(glycosylated).size());
+
+            Chain threonine = new Chain("H", ChainType.HEAVY, "NATAA");
+            ChainAnnotation withThreonine =
+                    new ChainAnnotation(
+                            threonine,
+                            NumberingScheme.KABAT,
+                            List.of(new RegionSpan(Region.FR1, 1, 5)));
+            assertEquals("NAT", new GlycosylationRule().find(withThreonine).getFirst().motif());
+
+            Chain neither = new Chain("H", ChainType.HEAVY, "NAAAA");
+            ChainAnnotation withoutSequon =
+                    new ChainAnnotation(
+                            neither,
+                            NumberingScheme.KABAT,
+                            List.of(new RegionSpan(Region.FR1, 1, 5)));
+            assertTrue(new GlycosylationRule().find(withoutSequon).isEmpty());
+        }
+
+        @Test
         void fcGlycosylationSiteIsExpected() {
             List<Liability> sequons = ofType(heavy, LiabilityType.N_GLYCOSYLATION);
             assertEquals(1, sequons.size(), "IgG1 has a single sequon, in CH2");

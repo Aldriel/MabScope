@@ -71,6 +71,7 @@ class JsonHandlerTest {
         assertEquals(400, parsing.status());
         assertEquals(Kind.PARSING, parsing.kind());
         assertEquals("line 3", parsing.location());
+        assertEquals("", JsonHandler.describe(new ParsingException("", "bad")).location());
 
         assertEquals(400, JsonHandler.describe(new IllegalArgumentException("x")).status());
         assertEquals(Kind.TOO_LARGE, JsonHandler.describe(new BodyTooLargeException(1)).kind());
@@ -117,6 +118,37 @@ class JsonHandlerTest {
                             HttpRequest.newBuilder(URI.create(base + "/silent")).build(),
                             BodyHandlers.ofString());
             assertEquals("{\"error\":\"Unknown error\",\"kind\":\"INVALID_INPUT\"}", silent.body());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    @DisplayName("omits an empty parsing location from the error sent to the client")
+    void emptyParsingLocation() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext(
+                "/parse",
+                new JsonHandler("/parse") {
+                    @Override
+                    protected Object handle(Request request) {
+                        throw new ParsingException("", "bad");
+                    }
+                });
+        server.start();
+        try {
+            var response =
+                    HttpClient.newHttpClient()
+                            .send(
+                                    HttpRequest.newBuilder(
+                                                    URI.create(
+                                                            "http://127.0.0.1:"
+                                                                    + server.getAddress().getPort()
+                                                                    + "/parse"))
+                                            .build(),
+                                    BodyHandlers.ofString());
+            assertEquals(400, response.statusCode());
+            assertEquals("{\"error\":\"bad\",\"kind\":\"PARSING\"}", response.body());
         } finally {
             server.stop(0);
         }
@@ -187,6 +219,24 @@ class JsonHandlerTest {
                                 HttpRequest.newBuilder(
                                                 URI.create(
                                                         "http://127.0.0.1:" + port + "/api/health"))
+                                        .build(),
+                                BodyHandlers.ofString());
+        assertEquals(200, response.statusCode());
+    }
+
+    @Test
+    @DisplayName("main uses the default port when no argument is given")
+    void mainUsesTheDefaultPort() throws Exception {
+        ApiServer.main(new String[0]);
+
+        var response =
+                HttpClient.newHttpClient()
+                        .send(
+                                HttpRequest.newBuilder(
+                                                URI.create(
+                                                        "http://127.0.0.1:"
+                                                                + ApiServer.DEFAULT_PORT
+                                                                + "/api/health"))
                                         .build(),
                                 BodyHandlers.ofString());
         assertEquals(200, response.statusCode());

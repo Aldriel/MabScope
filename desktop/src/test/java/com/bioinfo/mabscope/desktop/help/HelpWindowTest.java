@@ -225,10 +225,10 @@ class HelpWindowTest {
 1. first
 2. second
 ![Missing picture](images/none.png)
-| Short | A long column whose cells wrap because they exceed forty characters |
-|---|---|
-| a | b |
-| c |
+| Short | Mid | A long column whose cells wrap because they exceed forty characters |
+|---|---|---|
+| a | b | c |
+| only |
 ```
 code line
 ```
@@ -248,5 +248,52 @@ code line
         assertFalse(code.getStyleClass().contains(HelpRenderer.HIGHLIGHT));
         assertTrue(box.lookupAll(".help-list-marker").size() == 2);
         assertTrue(box.lookupAll(".image-view").stream().noneMatch(ImageView.class::isInstance));
+
+        VBox highlighted =
+                FxThread.call(
+                        () ->
+                                new HelpRenderer(
+                                                List.of("code"),
+                                                new SimpleDoubleProperty(600),
+                                                u -> {})
+                                        .render(section));
+        assertTrue(
+                highlighted
+                        .lookup(".help-code")
+                        .getStyleClass()
+                        .contains(HelpRenderer.HIGHLIGHT));
+        VBox unmatched =
+                FxThread.call(
+                        () ->
+                                new HelpRenderer(
+                                                List.of("absent"),
+                                                new SimpleDoubleProperty(600),
+                                                u -> {})
+                                        .render(section));
+        assertFalse(
+                unmatched.lookup(".help-code").getStyleClass().contains(HelpRenderer.HIGHLIGHT));
+        Block.Table table =
+                section.blocks().stream()
+                        .filter(Block.Table.class::isInstance)
+                        .map(Block.Table.class::cast)
+                        .findFirst()
+                        .orElseThrow();
+        assertEquals(1, table.rows().get(1).size());
+    }
+
+    @Test
+    void emptySearchCellsStayBlank() {
+        FxThread.run(() -> help.show("start"));
+        FxThread.run(
+                () -> {
+                    help.stage().getScene().getRoot().applyCss();
+                    help.stage().getScene().getRoot().layout();
+                });
+        assertTrue(
+                FxThread.call(
+                        () ->
+                                sections().lookupAll(".list-cell").stream()
+                                        .map(c -> ((Labeled) c).getText())
+                                        .anyMatch(text -> text == null || text.isEmpty())));
     }
 }

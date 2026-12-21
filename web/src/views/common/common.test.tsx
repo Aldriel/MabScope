@@ -88,6 +88,16 @@ describe('DataTable', () => {
     expect(screen.queryByRole('row', { selected: true })).toBeNull();
   });
 
+  it('scrolls the selected row into view', () => {
+    const scroll = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scroll;
+    render(<Letters />);
+
+    fireEvent.keyDown(screen.getByRole('table', { name: 'Letters' }), { key: 'ArrowDown' });
+
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+  });
+
   it('resizes a column by dragging the edge of its header', () => {
     const { container } = render(<Letters />);
     const table = container.querySelector('table')!;
